@@ -1,0 +1,33 @@
+services:
+
+  web:
+    build: .
+    container_name: animeworld_web
+    ports:
+      - "127.0.0.1:8086:80"
+    environment:
+      DB_HOST: db
+      DB_USER: animeworld
+      DB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - .:/var/www/html
+      - "C:/xampp/animeworld_admin.hash:/var/www/secrets/admin.hash:ro"
+      - "C:/xampp/animeworld_api.token:/var/www/secrets/api.token:ro"
+    depends_on:
+      - db
+    restart: unless-stopped
+
+  db:
+    image: mariadb:11.4
+    container_name: animeworld_db
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: animeworld
+      MARIADB_USER: animeworld
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - animeworld_data:/var/lib/mysql
+    restart: unless-stopped
+
+volumes:
+  animeworld_data:

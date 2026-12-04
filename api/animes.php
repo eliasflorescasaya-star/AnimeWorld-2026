@@ -1,161 +1,241 @@
 <?php
 
-header("Content-Type: application/json; charset=UTF-8");
+header('Content-Type: application/json; charset=utf-8');
 
-function responder($codigo, $datos) {
+// Respuestas JSON
+function responder($datos, $codigo = 200) {
     http_response_code($codigo);
-    echo json_encode($datos, JSON_UNESCAPED_UNICODE);
+
+    echo json_encode(
+        $datos,
+        JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT
+    );
+
     exit;
 }
 
-// Autenticación mediante token
-$archivo = "C:/xampp/animeworld_api.token";
+// Token compatible con Windows y Docker
+$rutaToken = PHP_OS_FAMILY === 'Windows'
+    ? 'C:/xampp/animeworld_api.token'
+    : '/var/www/secrets/api.token';
 
-$token = is_readable($archivo)
-    ? trim(file_get_contents($archivo))
-    : "";
+if (!is_readable($rutaToken)) {
+    responder(['error' => 'Token no configurado'], 500);
+}
 
-$autorizacion = $_SERVER["HTTP_AUTHORIZATION"] ?? "";
+$tokenValido = trim(file_get_contents($rutaToken));
+
+$autorizacion = $_SERVER['HTTP_AUTHORIZATION']
+    ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION']
+    ?? '';
 
 if (
-    $token === "" ||
-    !hash_equals("Bearer " . $token, $autorizacion)
+    $tokenValido === '' ||
+    !hash_equals('Bearer ' . $tokenValido, $autorizacion)
 ) {
-    responder(401, ["error" => "Token no válido"]);
+    responder(['error' => 'No autorizado'], 401);
+}
+
+// Conexion a la base de datos
+require_once __DIR__ . '/../php/conexion.php';
+
+// Compatibilidad con ambas variables de conexion
+$db = $conexion ?? $conn ?? null;
+
+if (!($db instanceof mysqli)) {
+    responder(['error' => 'Conexion no disponible'], 500);
+}
+
+// Metodo HTTP
+$metodo = $_SERVER['REQUEST_METHOD'];
+
+// ID del anime
+$id = filter_input(
+    INPUT_GET,
+    'id',
+    FILTER_VALIDATE_INT,
+    ['options' => ['min_range' => 1]]
+);
+
+if (isset($_GET['id']) && !$id) {
+    responder(['error' => 'ID invalido'], 400);
+}
+
+// Validar datos recibidos
+function validarDatos() {
+
+    $datos = json_decode(
+        file_get_contents('php://input'),
+        true
+    );
+
+    if (!is_array($datos)) {
+        responder(['error' => 'JSON invalido'], 400);
+    }
+
+    $titulo = trim($datos['titulo'] ?? '');
+    $genero = trim($datos['genero'] ?? '');
+    $descripcion = trim($datos['descripcion'] ?? '');
+
+    $episodios = filter_var(
+        $datos['episodios'] ?? 0,
+        FILTER_VALIDATE_INT
+    );
+
+    $estado = $datos['estado'] ?? 'En emisión';
+
+    if ($titulo === '' || $genero === '') {
+        responder([
+            'error' => 'Titulo y genero son obligatorios'
+        ], 400);
+    }
+
+    if (mb_strlen($titulo) > 150 ||
+        mb_strlen($genero) > 100) {
+        responder(['error' => 'Texto demasiado largo'], 400);
+    }
+
+    if ($episodios === false || $episodios < 0) {
+        responder(['error' => 'Episodios invalidos'], 400);
+    }
+
+    if (!in_array($estado, ['En emisión', 'Finalizado'], true)) {
+        responder(['error' => 'Estado invalido'], 400);
+    }
+
+    return [
+        $titulo,
+        $genero,
+        $descripcion,
+        $episodios,
+        $estado
+    ];
 }
 
 try {
 
-    require_once __DIR__ . "/../php/conexion.php";
-
-    $metodo = $_SERVER["REQUEST_METHOD"];
-
-    $id = filter_var(
-        $_GET["id"] ?? 0,
-        FILTER_VALIDATE_INT
-    );
-
     switch ($metodo) {
 
-        // CONSULTAR
-        case "GET":
+        // =====================================
+        // GET: CONSULTAR ANIMES
+        // =====================================
 
-            if (isset($_GET["id"])) {
+        case 'GET':
 
-                if (!$id || $id < 1) {
-                    responder(400, ["error" => "ID inválido"]);
-                }
+            if ($id) {
 
-                $sql = $conexion->prepare(
+                $stmt = $db->prepare(
                     "SELECT * FROM animes WHERE id_anime = ?"
                 );
 
-                $sql->bind_param("i", $id);
-                $sql->execute();
+                $stmt->bind_param("i", $id);
+                $stmt->execute();
 
-                $anime = $sql->get_result()->fetch_assoc();
+                $anime = $stmt->get_result()->fetch_assoc();
 
                 if (!$anime) {
-                    responder(404, ["error" => "Anime no encontrado"]);
+                    responder([
+                        'error' => 'Anime no encontrado'
+                    ], 404);
                 }
 
-                responder(200, $anime);
+                responder($anime);
+
+            } else {
+
+                $resultado = $db->query(
+                    "SELECT * FROM animes ORDER BY id_anime"
+                );
+
+                $animes = [];
+
+                while ($fila = $resultado->fetch_assoc()) {
+                    $animes[] = $fila;
+                }
+
+                responder($animes);
             }
-
-            $resultado = $conexion->query(
-                "SELECT * FROM animes ORDER BY id_anime"
-            );
-
-            responder(200, $resultado->fetch_all(MYSQLI_ASSOC));
 
             break;
 
-        // REGISTRAR Y MODIFICAR
-        case "POST":
-        case "PUT":
+        // =====================================
+        // POST: REGISTRAR ANIME
+        // =====================================
 
-            $datos = json_decode(
-                file_get_contents("php://input"),
-                true
+        case 'POST':
+
+            [
+                $titulo,
+                $genero,
+                $descripcion,
+                $episodios,
+                $estado
+            ] = validarDatos();
+
+            $stmt = $db->prepare(
+                "INSERT INTO animes
+                (titulo, genero, descripcion, episodios, estado)
+                VALUES (?, ?, ?, ?, ?)"
             );
 
-            if (!is_array($datos)) {
-                responder(400, ["error" => "JSON inválido"]);
-            }
-
-            $titulo = trim((string)($datos["titulo"] ?? ""));
-            $genero = trim((string)($datos["genero"] ?? ""));
-            $descripcion = trim((string)($datos["descripcion"] ?? ""));
-
-            $episodios = filter_var(
-                $datos["episodios"] ?? null,
-                FILTER_VALIDATE_INT
+            $stmt->bind_param(
+                "sssis",
+                $titulo,
+                $genero,
+                $descripcion,
+                $episodios,
+                $estado
             );
 
-            $estado = $datos["estado"] ?? "";
+            $stmt->execute();
 
-            if (
-                $titulo === "" ||
-                $genero === "" ||
-                mb_strlen($titulo) > 150 ||
-                mb_strlen($genero) > 100 ||
-                strlen($descripcion) > 65535 ||
-                $episodios === false ||
-                $episodios < 0 ||
-                $episodios > 4294967295 ||
-                !in_array($estado, ["En emisión", "Finalizado"], true)
-            ) {
-                responder(422, ["error" => "Datos incorrectos"]);
+            responder([
+                'mensaje' => 'Anime registrado correctamente',
+                'id_anime' => $db->insert_id
+            ], 201);
+
+            break;
+
+        // =====================================
+        // PUT: MODIFICAR ANIME
+        // =====================================
+
+        case 'PUT':
+
+            if (!$id) {
+                responder(['error' => 'ID requerido'], 400);
             }
 
-            if ($metodo === "POST") {
+            [
+                $titulo,
+                $genero,
+                $descripcion,
+                $episodios,
+                $estado
+            ] = validarDatos();
 
-                $sql = $conexion->prepare(
-                    "INSERT INTO animes
-                    (titulo, genero, descripcion, episodios, estado)
-                    VALUES (?, ?, ?, ?, ?)"
-                );
-
-                $sql->bind_param(
-                    "sssis",
-                    $titulo,
-                    $genero,
-                    $descripcion,
-                    $episodios,
-                    $estado
-                );
-
-                $sql->execute();
-
-                responder(201, [
-                    "mensaje" => "Anime registrado",
-                    "id" => $conexion->insert_id
-                ]);
-            }
-
-            if (!$id || $id < 1) {
-                responder(400, ["error" => "ID inválido"]);
-            }
-
-            $consulta = $conexion->prepare(
+            $verificar = $db->prepare(
                 "SELECT id_anime FROM animes WHERE id_anime = ?"
             );
 
-            $consulta->bind_param("i", $id);
-            $consulta->execute();
+            $verificar->bind_param("i", $id);
+            $verificar->execute();
 
-            if (!$consulta->get_result()->fetch_assoc()) {
-                responder(404, ["error" => "Anime no encontrado"]);
+            if (!$verificar->get_result()->fetch_assoc()) {
+                responder(['error' => 'Anime no encontrado'], 404);
             }
 
-            $sql = $conexion->prepare(
+            $stmt = $db->prepare(
                 "UPDATE animes SET
-                titulo = ?, genero = ?, descripcion = ?,
-                episodios = ?, estado = ?
+                    titulo = ?,
+                    genero = ?,
+                    descripcion = ?,
+                    episodios = ?,
+                    estado = ?
                 WHERE id_anime = ?"
             );
 
-            $sql->bind_param(
+            $stmt->bind_param(
                 "sssisi",
                 $titulo,
                 $genero,
@@ -165,43 +245,61 @@ try {
                 $id
             );
 
-            $sql->execute();
+            $stmt->execute();
 
-            responder(200, ["mensaje" => "Anime actualizado"]);
+            responder([
+                'mensaje' => 'Anime actualizado correctamente',
+                'id_anime' => $id
+            ]);
 
             break;
 
-        // ELIMINAR
-        case "DELETE":
+        // =====================================
+        // DELETE: ELIMINAR ANIME
+        // =====================================
 
-            if (!$id || $id < 1) {
-                responder(400, ["error" => "ID inválido"]);
+        case 'DELETE':
+
+            if (!$id) {
+                responder(['error' => 'ID requerido'], 400);
             }
 
-            $sql = $conexion->prepare(
+            $stmt = $db->prepare(
                 "DELETE FROM animes WHERE id_anime = ?"
             );
 
-            $sql->bind_param("i", $id);
-            $sql->execute();
+            $stmt->bind_param("i", $id);
+            $stmt->execute();
 
-            if ($sql->affected_rows === 0) {
-                responder(404, ["error" => "Anime no encontrado"]);
+            if ($stmt->affected_rows === 0) {
+                responder(['error' => 'Anime no encontrado'], 404);
             }
 
-            responder(200, ["mensaje" => "Anime eliminado"]);
+            responder([
+                'mensaje' => 'Anime eliminado correctamente',
+                'id_anime' => $id
+            ]);
 
             break;
 
+        // =====================================
+        // METODO NO PERMITIDO
+        // =====================================
+
         default:
 
-            header("Allow: GET, POST, PUT, DELETE");
+            header('Allow: GET, POST, PUT, DELETE');
 
-            responder(405, ["error" => "Método no permitido"]);
+            responder([
+                'error' => 'Metodo no permitido'
+            ], 405);
     }
 
 } catch (Throwable $e) {
 
-    responder(500, ["error" => "Error interno del servidor"]);
+    error_log($e->getMessage());
 
+    responder([
+        'error' => 'Error interno del servidor'
+    ], 500);
 }

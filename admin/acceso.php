@@ -1,56 +1,60 @@
 <?php
 session_start();
 
+$usuarioAdmin = 'elias4552';
+
+$rutaHash = PHP_OS_FAMILY === 'Windows'
+    ? 'C:/xampp/animeworld_admin.hash'
+    : '/var/www/secrets/admin.hash';
+
+$error = '';
+
+// Cerrar sesion
 if (isset($_GET['salir'])) {
-    unset($_SESSION['admin_crud']);
-    unset($_SESSION['csrf_crud']);
-    header("Location: acceso.php");
+    session_unset();
+    session_destroy();
+    header('Location: acceso.php');
     exit;
 }
 
+// Verificar sesion existente
 if (!empty($_SESSION['admin_crud'])) {
-    header("Location: crud.php");
+    header('Location: crud.php');
     exit;
 }
 
-$error = "";
+// Procesar inicio de sesion
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $usuario = trim($_POST['usuario'] ?? '');
+    $password = $_POST['password'] ?? '';
 
-    $usuario = $_POST["usuario"] ?? "";
-    $clave = $_POST["clave"] ?? "";
-
-    $archivo = "C:/xampp/animeworld_admin.hash";
-
-    $hash = is_readable($archivo)
-        ? trim(file_get_contents($archivo))
-        : "";
-
-    if (
-        $usuario === "elias4552" &&
-        $hash &&
-        password_verify($clave, $hash)
-    ) {
-
-        session_regenerate_id(true);
-
-        $_SESSION["admin_crud"] = true;
-
-        header("Location: crud.php");
-        exit;
-
+    if (!is_readable($rutaHash)) {
+        $error = 'No se encontro la configuracion del administrador.';
     } else {
 
-        $error = "Usuario o contraseña incorrectos";
-        sleep(2);
+        $hash = trim(file_get_contents($rutaHash));
 
+        if (
+            $usuario === $usuarioAdmin &&
+            password_verify($password, $hash)
+        ) {
+            session_regenerate_id(true);
+
+            $_SESSION['admin_crud'] = true;
+
+            header('Location: crud.php');
+            exit;
+
+        } else {
+            $error = 'Usuario o contraseña incorrectos.';
+        }
     }
 }
 ?>
 
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
     <meta charset="UTF-8">
 
@@ -64,33 +68,61 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 <body>
 
-    <form method="POST">
+    <main class="login-container">
 
-        <h1>AnimeWorld</h1>
+        <div class="login-box">
 
-        <h2>Acceso administrativo</h2>
+            <h1>AnimeWorld</h1>
 
-        <input type="text"
-               name="usuario"
-               placeholder="Usuario"
-               required>
+            <h2>Panel de Administración</h2>
 
-        <input type="password"
-               name="clave"
-               placeholder="Contraseña"
-               required>
+            <p>Ingresa tus credenciales</p>
 
-        <button type="submit">
-            Iniciar sesión
-        </button>
+            <?php if ($error !== ''): ?>
 
-        <p><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
+                <div class="error">
+                    <?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?>
+                </div>
 
-        <a href="../trabajo.php">
-            Volver a AnimeWorld
-        </a>
+            <?php endif; ?>
 
-    </form>
+            <form method="POST" action="acceso.php">
+
+                <label for="usuario">Usuario</label>
+
+                <input
+                    type="text"
+                    id="usuario"
+                    name="usuario"
+                    placeholder="Ingresa tu usuario"
+                    autocomplete="username"
+                    required
+                >
+
+                <label for="password">Contraseña</label>
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Ingresa tu contraseña"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button type="submit">
+                    Iniciar sesión
+                </button>
+
+            </form>
+
+            <a href="../trabajo.php">
+                Volver a AnimeWorld
+            </a>
+
+        </div>
+
+    </main>
 
 </body>
 </html>
