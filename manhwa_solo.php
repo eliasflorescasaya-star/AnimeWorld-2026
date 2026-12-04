@@ -4,123 +4,134 @@ session_start();
 
 <!DOCTYPE html>
 <html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>
+            Solo Leveling
+        </title>
+        <style>
+            * {
+                box-sizing: border-box;
+            }
 
-<head>
+            body {
+                margin: 0;
+                font: 17px Arial,sans-serif;
+                color: #fff;
+                background: #14141e var(--fondo,none) center/cover fixed;
+            }
 
-<meta charset="UTF-8">
+            main {
+                max-width: 1000px;
+                margin: 30px auto;
+                padding: 25px;
+                background: #111e;
+                border-radius: 16px;
+                text-align: center;
+            }
 
-<title>MANHWA DE SOLO LEVELING</title>
+            a {
+                display: inline-block;
+                color: white;
+                background: #354b83;
+                padding: 12px 20px;
+                border-radius: 8px;
+                text-decoration: none;
+                margin: 6px;
+            }
 
-<link rel="icon" href="imagenes/solo.jpg">
+            a:hover {
+                background: #536db0;
+            }
 
-</head>
+            article {
+                padding: 12px;
+                border-bottom: 1px solid #555;
+            }
 
-<body style="background: url('imagenes/solofondo1.jpg') center/cover fixed;">
+            iframe {
+                width: 100%;
+                height: 78vh;
+                border: 0;
+                background: white;
+            }
 
-<div style="
-background-color: rgba(0,0,0,0.7);
-padding:20px;
-text-align:center;
-color:white;">
+            small {
+                color: #ddd;
+            }
 
-<h1>
-📚 MANHWA DE SOLO LEVELING
-</h1>
+            @media(max-width:600px) {
+                main {
+                    margin: 8px;
+                    padding: 12px;
+                }
 
-<p>
-Selecciona un capítulo para comenzar a leer
-</p>
-
-<hr>
-
-<h2>
-MANHWA
-</h2>
-
-<h3>
-📖 Capítulos 1 - 10 (Gratis)
-</h3>
-
-<a href="manhwa.html">
-
-<button>
-Leer gratis
-</button>
-
-</a>
-
-<hr>
-
-<?php if(isset($_SESSION["usuario"])){ ?>
-
-<h3>
-🔓 Contenido exclusivo
-</h3>
-
-<a href="manhwa1.html">
-<button>Capítulos 11 - 30</button>
-</a>
-
-<br><br>
-
-<a href="manhwa2.html">
-<button>Capítulos 31 - 60</button>
-</a>
-
-<br><br>
-
-<a href="manhwa3.html">
-<button>Capítulos 61 - 100</button>
-</a>
-
-<br><br>
-
-<a href="manhwa4.html">
-<button>Capítulos 101 - Final</button>
-</a>
-
-<?php }else{ ?>
-
-<div style="
-background-color:rgba(0,0,0,0.8);
-padding:20px;
-border-radius:20px;">
-
-<h3>
-🔒 Desde el Capítulo 11 debes iniciar sesión
-</h3>
-
-<p>
-Los capítulos 1 - 10 son una prueba gratis
-</p>
-
-<a href="cuenta.html">
-
-<button>
-👤 Iniciar sesión
-</button>
-
-</a>
-
-</div>
-
-<?php } ?>
-
-<hr>
-
-<div>
-
-<a href="solo_leveling.php">
-
-<button>
-⬅ Volver
-</button>
-
-</a>
-
-</div>
-
-</div>
-
-</body>
+            }
+        </style>
+    </head>
+    <body style="--fondo:url('imagenes/solo1.jpg')">
+        <main>
+            <h1>
+                📚 Solo Leveling
+            </h1>
+            <p>
+                Selecciona una lectura
+            </p>
+            <article>
+                <h2>
+                    Arco 01 — Mazmorra Rango-D
+                </h2>
+                <a href="sololectura1.html">
+                    Leer Arco 01 — Mazmorra Rango-D
+                </a>
+            </article>
+            <?php if(isset($_SESSION['usuario'])){ ?>
+                <article>
+                    <h2>
+                        Arco 02 — Despertar
+                    </h2>
+                    <a href="sololectura2.html">
+                        Leer Arco 02 — Despertar
+                    </a>
+                </article>
+                <article>
+                    <h2>
+                        Arco 03 — Mazmorra Instantánea
+                    </h2>
+                    <a href="sololectura3.html">
+                        Leer Arco 03 — Mazmorra Instantánea
+                    </a>
+                </article>
+                <article>
+                    <h2>
+                        Arco 04 — Mazmorras y Lagartos
+                    </h2>
+                    <a href="sololectura4.html">
+                        Leer Arco 04 — Mazmorras y Lagartos
+                    </a>
+                </article>
+                <article>
+                    <h2>
+                        Arco 08 — Portal Rojo
+                    </h2>
+                    <a href="sololectura5.html">
+                        Leer Arco 08 — Portal Rojo
+                    </a>
+                </article>
+            <?php }else{ ?>
+                <p>
+                    Inicia sesión para ver las demás lecturas.
+                </p>
+                <a href="cuenta.html">
+                    Iniciar sesión
+                </a>
+            <?php } ?>
+            <p>
+                <a href="solo_leveling.php">
+                    Volver al anime
+                </a>
+            </p>
+        </main>
+    </body>
 </html>

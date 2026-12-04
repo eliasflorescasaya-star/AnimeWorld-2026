@@ -4,157 +4,142 @@ session_start();
 
 <!DOCTYPE html>
 <html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>
+            No Game No Life
+        </title>
+        <style>
+            * {
+                box-sizing: border-box;
+            }
 
-<head>
+            body {
+                margin: 0;
+                font: 17px Arial,sans-serif;
+                color: #fff;
+                background: #14141e var(--fondo,none) center/cover fixed;
+            }
 
-<meta charset="UTF-8">
+            main {
+                max-width: 1000px;
+                margin: 30px auto;
+                padding: 25px;
+                background: #111e;
+                border-radius: 16px;
+                text-align: center;
+            }
 
-<title>Novela Ligera - No Game No Life</title>
+            a {
+                display: inline-block;
+                color: white;
+                background: #354b83;
+                padding: 12px 20px;
+                border-radius: 8px;
+                text-decoration: none;
+                margin: 6px;
+            }
 
-<link rel="icon" href="imagenes/nogame.jpg">
+            a:hover {
+                background: #536db0;
+            }
 
-</head>
+            article {
+                padding: 12px;
+                border-bottom: 1px solid #555;
+            }
 
-<body style="
-background:url('imagenes/nogame2.jpg')
-center/cover fixed;">
+            iframe {
+                width: 100%;
+                height: 78vh;
+                border: 0;
+                background: white;
+            }
 
-<div style="
-background-color:rgba(0,0,0,0.75);
-padding:20px;
-text-align:center;
-color:white;
-min-height:100vh;">
+            small {
+                color: #ddd;
+            }
 
-<h1>
-🎮📚 Novela Ligera - No Game No Life 📚🎮
-</h1>
+            @media(max-width:600px) {
+                main {
+                    margin: 8px;
+                    padding: 12px;
+                }
 
-<p>
-Selecciona un volumen para comenzar a leer
-</p>
-
-<hr>
-
-<h2>
-VOLÚMENES
-</h2>
-
-<h3>
-📖 Volumen 1 (Gratis)
-</h3>
-
-<a href="#">
-
-<button style="
-padding:12px 20px;
-border:none;
-border-radius:20px;
-background:linear-gradient(45deg,#8b5cf6,#ec4899);
-color:white;
-font-size:16px;
-cursor:pointer;">
-
-Leer Volumen 1
-
-</button>
-
-</a>
-
-<hr>
-
-<?php if(isset($_SESSION["usuario"])){ ?>
-
-<h3>
-🔓 Contenido exclusivo
-</h3>
-
-<a href="#">
-<button>Volumen 2</button>
-</a>
-
-<br><br>
-
-<a href="#">
-<button>Volumen 3</button>
-</a>
-
-<br><br>
-
-<a href="#">
-<button>Volumen 4</button>
-</a>
-
-<br><br>
-
-<a href="#">
-<button>Volumen 5</button>
-</a>
-
-<br><br>
-
-<a href="#">
-<button>Volumen 6</button>
-</a>
-
-<?php }else{ ?>
-
-<div style="
-background-color:rgba(0,0,0,0.85);
-padding:20px;
-border-radius:20px;
-box-shadow:0px 0px 15px #ec4899;">
-
-<h3>
-🔒 Desde el Volumen 2 debes iniciar sesión
-</h3>
-
-<p>
-El Volumen 1 es una prueba gratis.
-</p>
-
-<a href="cuenta.html">
-
-<button style="
-padding:12px 20px;
-border:none;
-border-radius:20px;
-background:linear-gradient(45deg,#8b5cf6,#ec4899);
-color:white;
-font-size:16px;
-cursor:pointer;">
-
-👤 Iniciar sesión
-
-</button>
-
-</a>
-
-</div>
-
-<?php } ?>
-
-<hr>
-
-<a href="nogame.php">
-
-<button style="
-padding:12px 25px;
-border:none;
-border-radius:20px;
-background:linear-gradient(45deg,#8b5cf6,#ec4899);
-color:white;
-font-size:18px;
-cursor:pointer;">
-
-🎮 ⬅ Volver
-
-</button>
-
-</a>
-
-</div>
-
-</body>
-
+            }
+        </style>
+    </head>
+    <body style="--fondo:url('imagenes/nogame.jpg')">
+        <main>
+            <h1>
+                📚 No Game No Life
+            </h1>
+            <p>
+                Selecciona una lectura
+            </p>
+            <article>
+                <h2>
+                    Volumen 1
+                </h2>
+                <a href="nogame1.html">
+                    Leer Volumen 1
+                </a>
+            </article>
+            <?php if(isset($_SESSION['usuario'])){ ?>
+                <article>
+                    <h2>
+                        Volumen 2
+                    </h2>
+                    <a href="nogame2.html">
+                        Leer Volumen 2
+                    </a>
+                </article>
+                <article>
+                    <h2>
+                        Volumen 3
+                    </h2>
+                    <a href="nogame3.html">
+                        Leer Volumen 3
+                    </a>
+                </article>
+                <article>
+                    <h2>
+                        Volumen 4
+                    </h2>
+                    <a href="nogame4.html">
+                        Leer Volumen 4
+                    </a>
+                </article>
+                <article>
+                    <h2>
+                        Volumen 5
+                    </h2>
+                    <a href="nogame5.html">
+                        Leer Volumen 5
+                    </a>
+                </article>
+                <article>
+                    <h2>
+                        Volumen 6
+                    </h2>
+                    <a href="nogame6.html">
+                        Leer Volumen 6
+                    </a>
+                </article>
+            <?php }else{ ?>
+                <p>
+                    Inicia sesión para ver las demás lecturas.
+                </p>
+                <a href="cuenta.html">
+                    Iniciar sesión
+                </a>
+            <?php } ?>
+            <p>
+                <a href="nogame.php">
+                    Volver al anime
+                </a>
+            </p>
+        </main>
+    </body>
 </html>

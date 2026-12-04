@@ -7,10 +7,12 @@ session_start();
 
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Akame ga Kill - Historia</title>
 
 <link rel="icon" href="imagenes/akame.jpg">
-<link rel="stylesheet" href="css/akame.css?v=1">
+<link rel="stylesheet" href="css/akame.css?v=2">
 </head>
 
 <body>
@@ -26,6 +28,8 @@ session_start();
 <p class="subtitulo">
 Una historia de asesinos, revolución, tragedia y batallas intensas
 </p>
+
+<img src="imagenes/akame.jpg" width="350" alt="Akame ga Kill">
 
 </header>
 
@@ -153,7 +157,7 @@ el sacrificio, la amistad y el dolor de vivir en un mundo dominado por la violen
 
 <?php if(isset($_SESSION["usuario"])){ ?>
 
-<form action="php/guardarfavorito.php" method="POST">
+<form action="php/guardarfavoritos.php" method="POST">
 
 <input type="hidden" name="anime" value="Akame ga Kill">
 <input type="hidden" name="pagina" value="../akame.php">
@@ -182,16 +186,20 @@ el sacrificio, la amistad y el dolor de vivir en un mundo dominado por la violen
 
 <td>
 <h3>📚 Manga</h3>
+
 <a href="manga_akame.php">
-<img src="imagenes/akame.jpg" width="250" height="180">
+<img src="imagenes/akame2.jpg" width="250" height="180" alt="Manga">
 </a>
+
 </td>
 
 <td>
 <h3>🖼 Imágenes y GIFs</h3>
+
 <a href="imagenes_akame.html">
-<img src="imagenes/esdeath.jpg" width="250" height="180">
+<img src="imagenes/akame3.jpg" width="250" height="180" alt="Galería">
 </a>
+
 </td>
 
 </tr>
@@ -200,16 +208,20 @@ el sacrificio, la amistad y el dolor de vivir en un mundo dominado por la violen
 
 <td>
 <h3>👥 Personajes</h3>
+
 <a href="personajes_akame.html">
-<img src="imagenes/tatsumi.jpg" width="250" height="180">
+<img src="imagenes/akame4.jpg" width="250" height="180" alt="Personajes">
 </a>
+
 </td>
 
 <td>
 <h3>⬅ Volver</h3>
+
 <a href="trabajo.php">
-<img src="imagenes/akame.jpg" width="250" height="180">
+<img src="imagenes/akame5.jpg" width="250" height="180" alt="Volver al inicio">
 </a>
+
 </td>
 
 </tr>

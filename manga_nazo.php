@@ -4,157 +4,142 @@ session_start();
 
 <!DOCTYPE html>
 <html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>
+            Nazo no Kanojo X
+        </title>
+        <style>
+            * {
+                box-sizing: border-box;
+            }
 
-<head>
+            body {
+                margin: 0;
+                font: 17px Arial,sans-serif;
+                color: #fff;
+                background: #14141e var(--fondo,none) center/cover fixed;
+            }
 
-<meta charset="UTF-8">
+            main {
+                max-width: 1000px;
+                margin: 30px auto;
+                padding: 25px;
+                background: #111e;
+                border-radius: 16px;
+                text-align: center;
+            }
 
-<title>Manga - Nazo no Kanojo X</title>
+            a {
+                display: inline-block;
+                color: white;
+                background: #354b83;
+                padding: 12px 20px;
+                border-radius: 8px;
+                text-decoration: none;
+                margin: 6px;
+            }
 
-<link rel="icon" href="imagenes/nazo.jpg">
+            a:hover {
+                background: #536db0;
+            }
 
-</head>
+            article {
+                padding: 12px;
+                border-bottom: 1px solid #555;
+            }
 
-<body style="
-background:url('imagenes/nazo4.jpg')
-center/cover fixed;">
+            iframe {
+                width: 100%;
+                height: 78vh;
+                border: 0;
+                background: white;
+            }
 
-<div style="
-background-color:rgba(0,0,0,0.75);
-padding:20px;
-text-align:center;
-color:white;
-min-height:100vh;">
+            small {
+                color: #ddd;
+            }
 
-<h1>
-💜📚 Manga - Nazo no Kanojo X 📚💜
-</h1>
+            @media(max-width:600px) {
+                main {
+                    margin: 8px;
+                    padding: 12px;
+                }
 
-<p>
-Selecciona un tomo para comenzar a leer
-</p>
-
-<hr>
-
-<h2>
-TOMOS
-</h2>
-
-<h3>
-📖 Tomo 1 (Gratis)
-</h3>
-
-<a href="#">
-
-<button style="
-padding:12px 20px;
-border:none;
-border-radius:20px;
-background:linear-gradient(45deg,#a855f7,#f0abfc);
-color:white;
-font-size:16px;
-cursor:pointer;">
-
-Leer Tomo 1
-
-</button>
-
-</a>
-
-<hr>
-
-<?php if(isset($_SESSION["usuario"])){ ?>
-
-<h3>
-🔓 Contenido exclusivo
-</h3>
-
-<a href="#">
-<button>Tomo 2</button>
-</a>
-
-<br><br>
-
-<a href="#">
-<button>Tomo 3</button>
-</a>
-
-<br><br>
-
-<a href="#">
-<button>Tomo 4</button>
-</a>
-
-<br><br>
-
-<a href="#">
-<button>Tomo 5</button>
-</a>
-
-<br><br>
-
-<a href="#">
-<button>Tomo 6</button>
-</a>
-
-<?php }else{ ?>
-
-<div style="
-background-color:rgba(0,0,0,0.85);
-padding:20px;
-border-radius:20px;
-box-shadow:0px 0px 15px #a855f7;">
-
-<h3>
-🔒 Desde el Tomo 2 debes iniciar sesión
-</h3>
-
-<p>
-El Tomo 1 es una prueba gratis.
-</p>
-
-<a href="cuenta.html">
-
-<button style="
-padding:12px 20px;
-border:none;
-border-radius:20px;
-background:linear-gradient(45deg,#a855f7,#f0abfc);
-color:white;
-font-size:16px;
-cursor:pointer;">
-
-👤 Iniciar sesión
-
-</button>
-
-</a>
-
-</div>
-
-<?php } ?>
-
-<hr>
-
-<a href="nazo.php">
-
-<button style="
-padding:12px 25px;
-border:none;
-border-radius:20px;
-background:linear-gradient(45deg,#a855f7,#f0abfc);
-color:white;
-font-size:18px;
-cursor:pointer;">
-
-💜 ⬅ Volver
-
-</button>
-
-</a>
-
-</div>
-
-</body>
-
+            }
+        </style>
+    </head>
+    <body style="--fondo:url('imagenes/nazo.jpg')">
+        <main>
+            <h1>
+                📚 Nazo no Kanojo X
+            </h1>
+            <p>
+                Selecciona una lectura
+            </p>
+            <article>
+                <h2>
+                    Volumen 1
+                </h2>
+                <a href="nazo1.html">
+                    Leer Volumen 1
+                </a>
+            </article>
+            <?php if(isset($_SESSION['usuario'])){ ?>
+                <article>
+                    <h2>
+                        Volumen 2
+                    </h2>
+                    <a href="nazo2.html">
+                        Leer Volumen 2
+                    </a>
+                </article>
+                <article>
+                    <h2>
+                        Volumen 3
+                    </h2>
+                    <a href="nazo3.html">
+                        Leer Volumen 3
+                    </a>
+                </article>
+                <article>
+                    <h2>
+                        Volumen 4
+                    </h2>
+                    <a href="nazo4.html">
+                        Leer Volumen 4
+                    </a>
+                </article>
+                <article>
+                    <h2>
+                        Volumen 5
+                    </h2>
+                    <a href="nazo5.html">
+                        Leer Volumen 5
+                    </a>
+                </article>
+                <article>
+                    <h2>
+                        Volumen 6
+                    </h2>
+                    <a href="nazo6.html">
+                        Leer Volumen 6
+                    </a>
+                </article>
+            <?php }else{ ?>
+                <p>
+                    Inicia sesión para ver las demás lecturas.
+                </p>
+                <a href="cuenta.html">
+                    Iniciar sesión
+                </a>
+            <?php } ?>
+            <p>
+                <a href="nazo.php">
+                    Volver al anime
+                </a>
+            </p>
+        </main>
+    </body>
 </html>
